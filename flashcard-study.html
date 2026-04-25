@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn từ vựng — Flashcard cá nhân</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="flashcard-study.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Flashcard cá nhân</h1>
+      <p class="hero-sub">Ôn từ B2 → C2 · Thẻ lật · Trắc nghiệm · Phát âm (trình duyệt)</p>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Khu vực chính">
+    <button type="button" class="tab is-active" data-tab="builtin">Bộ có sẵn</button>
+    <button type="button" class="tab" data-tab="mine">Topic của tôi</button>
+  </nav>
+
+  <!-- Bộ có sẵn -->
+  <section id="panel-builtin" class="tab-panel is-active">
+    <div class="panel glass">
+      <h2>Bộ từ theo chủ đề (B2 / C1 / C2)</h2>
+      <p class="muted">Chọn chủ đề, lọc cấp độ. Nhấn thẻ để <strong>lật</strong> xem nghĩa tiếng Việt (có dấu). Nút loa đọc tiếng Anh bằng giọng máy của trình duyệt.</p>
+
+      <div class="row gap">
+        <div class="field grow">
+          <label for="builtinTopicSelect">Chủ đề</label>
+          <select id="builtinTopicSelect"></select>
+        </div>
+        <fieldset class="levels">
+          <legend>Cấp độ</legend>
+          <label class="chk"><input type="checkbox" id="lvlB2" checked /> B2</label>
+          <label class="chk"><input type="checkbox" id="lvlC1" checked /> C1</label>
+          <label class="chk"><input type="checkbox" id="lvlC2" checked /> C2</label>
+        </fieldset>
+      </div>
+
+      <p id="builtinStats" class="stats-pill"></p>
+
+      <div id="grammarPanel" class="grammar-panel hidden"></div>
+
+      <div class="study-bar">
+        <div class="study-nav">
+          <button type="button" id="btnStudyPrev" class="btn-ghost">← Trước</button>
+          <span id="studyIndexLabel" class="study-index"></span>
+          <button type="button" id="btnStudyNext" class="btn-ghost">Sau →</button>
+          <div class="jump">
+            <label for="jumpIndex" class="sr-only">Đi tới số</label>
+            <input id="jumpIndex" type="number" min="1" placeholder="STT" />
+            <button type="button" id="btnJump" class="btn-ghost">Đi</button>
+          </div>
+        </div>
+        <div id="studyCardMount" class="study-card-mount"></div>
+      </div>
+
+      <h3 class="section-title">Tất cả thẻ trong bộ lọc</h3>
+      <div id="builtinDeck" class="deck-grid"></div>
+
+      <div class="quiz-bar">
+        <label for="builtinQuizCount">Số câu trắc nghiệm</label>
+        <input id="builtinQuizCount" type="number" min="1" value="8" />
+        <label class="chk" title="Thêm câu hỏi chọn dạng từ (noun/verb/adj/adv)">
+          <input type="checkbox" id="familyQuizEnabled" checked />
+          Word family
+        </label>
+        <button type="button" id="startBuiltinQuizBtn" class="btn-accent">Bắt đầu ôn trắc nghiệm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Topic của tôi -->
+  <section id="panel-mine" class="tab-panel">
+    <div class="layout-two">
+      <div class="panel glass">
+        <h2>Tạo topic</h2>
+        <form id="topicForm" class="form-stack">
+          <label for="topicName">Tên topic</label>
+          <input id="topicName" type="text" placeholder="Ví dụ: Phỏng vấn xin việc" required />
+          <button type="submit">Thêm topic</button>
+        </form>
+        <h3>Danh sách</h3>
+        <ul id="topicList" class="topic-list"></ul>
+      </div>
+
+      <div class="panel glass">
+        <h2>Flashcard trong topic</h2>
+        <p id="selectedTopicText" class="muted">Chưa chọn topic.</p>
+        <form id="cardForm" class="form-stack">
+          <label for="frontText">Mặt trước (tiếng Anh)</label>
+          <input id="frontText" type="text" required />
+          <label for="ipaText">Phiên âm IPA (tuỳ chọn)</label>
+          <input id="ipaText" type="text" placeholder="/ˈrekɔːrd/" />
+          <label for="backText">Mặt sau (tiếng Việt, có dấu)</label>
+          <input id="backText" type="text" required />
+          <button type="submit">Thêm thẻ</button>
+        </form>
+        <div id="cardList" class="deck-grid deck-grid--mine"></div>
+      </div>
+    </div>
+
+    <div class="panel glass quiz-mine-wrap">
+      <h2>Ôn trắc nghiệm (topic của tôi)</h2>
+      <div class="quiz-bar">
+        <label for="quizCount">Số câu</label>
+        <input id="quizCount" type="number" min="1" value="8" />
+        <label class="chk" title="Đồng bộ với phần Bộ có sẵn">
+          <input type="checkbox" id="familyQuizEnabledMine" checked />
+          Word family
+        </label>
+        <button type="button" id="startQuizBtn" class="btn-accent">Bắt đầu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal trắc nghiệm -->
+  <div id="quizModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-shell">
+      <button type="button" class="modal-close" id="closeQuizBtn" aria-label="Đóng">×</button>
+      <div class="quiz-head">
+        <div class="quiz-progress-wrap"><div id="quizProgressBar" class="quiz-progress-bar"></div></div>
+        <p id="quizProgress" class="quiz-progress-text"></p>
+      </div>
+      <p id="quizQuestion" class="quiz-word"></p>
+      <p id="quizHint" class="quiz-hint">Chọn đáp án đúng</p>
+      <div id="quizOptions" class="quiz-grid"></div>
+      <p id="quizFeedback" class="quiz-feedback"></p>
+      <div class="modal-actions">
+        <button type="button" id="nextQuestionBtn" class="btn-wide" disabled>Câu tiếp theo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal sửa Word family -->
+  <div id="familyModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-shell">
+      <button type="button" class="modal-close" id="closeFamilyBtn" aria-label="Đóng">×</button>
+      <h2 class="modal-title">Sửa Word family</h2>
+      <p id="familyModalTitle" class="muted"></p>
+
+      <div class="family-editor">
+        <div class="row gap">
+          <div class="field grow">
+            <label for="familyPos">Loại từ</label>
+            <select id="familyPos">
+              <option value="n">N (danh từ)</option>
+              <option value="v">V (động từ)</option>
+              <option value="adj">Adj (tính từ)</option>
+              <option value="adv">Adv (trạng từ)</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label for="familyWord">Từ</label>
+            <input id="familyWord" type="text" placeholder="Ví dụ: diagnose" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="familyVi">Nghĩa tiếng Việt (có dấu)</label>
+          <input id="familyVi" type="text" placeholder="Ví dụ: chẩn đoán" />
+        </div>
+
+        <div class="row gap" style="align-items:center; margin-top:10px;">
+          <button type="button" id="addFamilyItemBtn" class="btn-accent">Thêm</button>
+          <button type="button" id="clearFamilyBtn" class="btn-ghost">Xóa hết</button>
+          <span class="muted" style="font-size:0.9rem;">Tip: Thêm 2–6 mục là đủ dùng.</span>
+        </div>
+
+        <h3 class="section-title" style="margin-top:18px;">Danh sách hiện tại</h3>
+        <div id="familyList" class="family-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <small>Dữ liệu topic của bạn lưu trên trình duyệt (localStorage). Bộ có sẵn nằm trong <code>flashcard-b2c2-topics.js</code>.</small>
+  </footer>
+
+  <script src="flashcard-b2c2-topics.js"></script>
+  <script src="flashcard-study.js"></script>
+</body>
+</html>
